@@ -89,6 +89,22 @@ private func error(_ operation: () async throws -> some Any) async -> Introspect
             ])
     }
 
+    @Test func aTrainingEndpointNamesItsProviderStrictly() async throws {
+        let json = #"""
+            {"records": [{"id": "e-2", "project_id": "p", "name": "fireworks", "host": "api.fireworks.ai", "kind": "training",
+              "headers": {}, "header_names": [], "credential_refs": [], "created_by_member_id": "m", "mcp_check": null,
+              "training_provider": "fireworks"},
+             {"id": "e-3", "project_id": "p", "name": "walk-api", "host": "walk-api.example.com", "kind": "api",
+              "training_provider": null}], "count": 2, "total_count": null, "next": null}
+            """#
+        var options = HTTPClient.Options()
+        options.strictSchema = true
+        let http = HTTPClient(baseURL: URL(string: "https://cp.test")!, transport: MockTransport(json: json), options: options)
+        let endpoints = try await EndpointsAPI(http: http).list().firstPage().records
+        #expect(endpoints.map(\.kind) == [.training, .api])
+        #expect(endpoints.map(\.trainingProvider) == [.fireworks, nil])
+    }
+
     @Test func headersAreAlwaysSent() async throws {
         let transport = MockTransport(json: Self.endpointJSON)
         _ = try await makeClient(transport).endpoints.create(EndpointCreate(name: "n", host: "h.example.com"))

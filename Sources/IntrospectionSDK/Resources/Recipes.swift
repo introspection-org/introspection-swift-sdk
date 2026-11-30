@@ -104,16 +104,6 @@ public struct RecipeMcpServer: Codable, Sendable, Hashable {
     }
 }
 
-/// The training provider a training spec names. Unknown server values are preserved.
-public struct TrainingProvider: RawRepresentable, Codable, Sendable, Hashable, ExpressibleByStringLiteral {
-    public let rawValue: String
-    public init(rawValue: String) { self.rawValue = rawValue }
-    public init(stringLiteral value: String) { self.rawValue = value }
-
-    public static let fireworks: TrainingProvider = "fireworks"
-    public static let tinker: TrainingProvider = "tinker"
-}
-
 /// One training spec a recipe version defines in `training/<name>.yaml`.
 public struct RecipeTrainingSpec: Codable, Sendable, Hashable {
     /// Relative to the recipe root, e.g. `training/prompt-router.yaml`.

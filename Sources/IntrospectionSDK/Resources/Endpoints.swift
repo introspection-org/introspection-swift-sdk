@@ -14,6 +14,18 @@ public struct EndpointKind: RawRepresentable, Codable, Sendable, Hashable, Expre
     public static let api: EndpointKind = "api"
     /// An MCP server over streamable HTTP.
     public static let mcp: EndpointKind = "mcp"
+    /// A model-training provider's key, for the training sandbox; no runtime session binds it.
+    public static let training: EndpointKind = "training"
+}
+
+/// A model-training provider, as a training spec or a training endpoint's host names it. Unknown server values are preserved.
+public struct TrainingProvider: RawRepresentable, Codable, Sendable, Hashable, ExpressibleByStringLiteral {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+
+    public static let fireworks: TrainingProvider = "fireworks"
+    public static let tinker: TrainingProvider = "tinker"
 }
 
 /// An endpoint's non-secret metadata, carried into the session bootstrap.
@@ -117,6 +129,8 @@ public struct Endpoint: Codable, Sendable, Hashable {
     public var updatedAt: Date?
     /// The latest tool discovery, on an MCP endpoint that has had one.
     public var mcpCheck: EndpointMcpCheck?
+    /// The training provider a `training` or `llm` endpoint's host names, so one key trains and serves; nil otherwise.
+    public var trainingProvider: TrainingProvider?
 
     public init(
         id: String, orgId: String? = nil, projectId: String? = nil, name: String? = nil, host: String? = nil, baseUrl: String? = nil,
@@ -167,6 +181,7 @@ public struct Endpoint: Codable, Sendable, Hashable {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case mcpCheck = "mcp_check"
+        case trainingProvider = "training_provider"
     }
 }
 
