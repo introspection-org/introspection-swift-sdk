@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.28.0...v0.29.0) (2026-11-30)
+
+
+### Features
+
+* **recipes:** model a Recipe version's training specs ([#144](https://github.com/introspection-org/introspection-swift-sdk/issues/144)) ([fa1e58a](https://github.com/introspection-org/introspection-swift-sdk/commit/fa1e58a3f9397a0c7b3cf81f895b3461b6adfbd7))
+
 ## [0.28.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.27.0...v0.28.0) (2026-11-25)
 
 
