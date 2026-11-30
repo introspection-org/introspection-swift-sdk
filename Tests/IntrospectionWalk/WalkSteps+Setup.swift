@@ -341,13 +341,13 @@ extension Walk {
             done: { $0 != nil })
         let versionedRecipe = try require(versioned)
         recipe = versionedRecipe
-        // The slug carries the commit's hash, new whenever the recipe's repository moves. The agents and issue
-        // providers postdate the recording and depend on the recipe, so the snapshot leaves them out; the
+        // The slug carries the commit's hash, new whenever the recipe's repository moves. The agents, issue
+        // providers and training specs postdate the recording and depend on the recipe, so the snapshot leaves them out; the
         // description is the recipe's manifest's, so it is checked and pinned as a placeholder.
         try check(recipe.description?.isEmpty == false, "the recipe takes its manifest's description")
         var pinnedDescription: Recipe = recipe
         pinnedDescription.description = "[manifest's]"
-        snap(try stable(pinnedDescription, removing: ["slug", "agents", "issue_providers"])) {
+        snap(try stable(pinnedDescription, removing: ["slug", "agents", "issue_providers", "training_specs"])) {
             """
             {
               "created_at" : "[timestamp]",
