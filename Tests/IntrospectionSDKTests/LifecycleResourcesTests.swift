@@ -173,6 +173,33 @@ private let approvalJSON = #"""
 
     // MARK: Recipes
 
+    @Test func recipeTrainingSpecsDecodeStrictlyWithMissingListsEmpty() async throws {
+        let json = #"""
+            {"records": [{"id": "r-1", "name": "hello-mcp", "agents": ["agent"], "training_specs": [
+              {"path": "training/prompt-router.yaml", "name": "prompt-router", "agent": "agent", "provider": "fireworks",
+               "base_model": "accounts/fireworks/models/qwen3-8b", "method": "sft", "datasets": ["router-v1"],
+               "exclude": ["holdout"]},
+              {"path": "training/minimal.yaml", "name": "minimal", "agent": null, "provider": "unsloth"}]}],
+             "count": 1, "total_count": null, "next": null}
+            """#
+        var options = HTTPClient.Options()
+        options.strictSchema = true
+        let http = HTTPClient(baseURL: URL(string: "https://cp.test")!, transport: MockTransport(json: json), options: options)
+        let recipe = try #require(try await RecipesAPI(http: http).list(RecipeListParams(project: "p-1")).firstPage().records.first)
+        let specs = try #require(recipe.trainingSpecs)
+        #expect(
+            specs[0]
+                == RecipeTrainingSpec(
+                    path: "training/prompt-router.yaml", name: "prompt-router", agent: "agent", provider: .fireworks,
+                    baseModel: "accounts/fireworks/models/qwen3-8b", method: "sft", datasets: ["router-v1"], exclude: ["holdout"]))
+        #expect(specs[1] == RecipeTrainingSpec(path: "training/minimal.yaml", name: "minimal", provider: "unsloth"))
+        #expect(specs[1].datasets.isEmpty && specs[1].exclude.isEmpty)
+
+        let unchecked = try JSONCoding.decoder.decode(Recipe.self, from: Data(#"{"id": "r-2", "training_specs": null}"#.utf8))
+        #expect(unchecked.trainingSpecs == nil)
+        #expect(Recipe(id: "r-1").trainingSpecs == nil)
+    }
+
     @Test func recipeCreatePinsACommitAndUpdateAndDeleteNameTheProject() async throws {
         let transport = MockTransport { request, _ in
             request.method == "DELETE" ? noContent() : .response(.json(recipeJSON, status: request.method == "POST" ? 201 : 200))

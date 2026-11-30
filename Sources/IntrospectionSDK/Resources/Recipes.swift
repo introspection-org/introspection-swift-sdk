@@ -104,6 +104,60 @@ public struct RecipeMcpServer: Codable, Sendable, Hashable {
     }
 }
 
+/// The training provider a training spec names. Unknown server values are preserved.
+public struct TrainingProvider: RawRepresentable, Codable, Sendable, Hashable, ExpressibleByStringLiteral {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+
+    public static let fireworks: TrainingProvider = "fireworks"
+    public static let tinker: TrainingProvider = "tinker"
+}
+
+/// One training spec a recipe version defines in `training/<name>.yaml`.
+public struct RecipeTrainingSpec: Codable, Sendable, Hashable {
+    /// Relative to the recipe root, e.g. `training/prompt-router.yaml`.
+    public var path: String
+    public var name: String
+    public var agent: String?
+    public var provider: TrainingProvider?
+    public var baseModel: String?
+    public var method: String?
+    public var datasets: [String]
+    public var exclude: [String]
+
+    public init(
+        path: String, name: String, agent: String? = nil, provider: TrainingProvider? = nil, baseModel: String? = nil,
+        method: String? = nil, datasets: [String] = [], exclude: [String] = []
+    ) {
+        self.path = path
+        self.name = name
+        self.agent = agent
+        self.provider = provider
+        self.baseModel = baseModel
+        self.method = method
+        self.datasets = datasets
+        self.exclude = exclude
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case path, name, agent, provider, method, datasets, exclude
+        case baseModel = "base_model"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        path = try container.decode(String.self, forKey: .path)
+        name = try container.decode(String.self, forKey: .name)
+        agent = try container.decodeIfPresent(String.self, forKey: .agent)
+        provider = try container.decodeIfPresent(TrainingProvider.self, forKey: .provider)
+        baseModel = try container.decodeIfPresent(String.self, forKey: .baseModel)
+        method = try container.decodeIfPresent(String.self, forKey: .method)
+        datasets = try container.decodeIfPresent([String].self, forKey: .datasets) ?? []
+        exclude = try container.decodeIfPresent([String].self, forKey: .exclude) ?? []
+    }
+}
+
 /// An immutable recipe pin: repository, git ref, commit sha and optional sub-path.
 public struct Recipe: Codable, Sendable, Hashable {
     public var id: String
@@ -124,6 +178,8 @@ public struct Recipe: Codable, Sendable, Hashable {
     public var policies: JSONObject?
     /// The agents this version defines, from `agents/<name>.yaml`, the default first. Nil until checked.
     public var agents: [String]?
+    /// The training specs this version defines, from `training/<name>.yaml`. Nil until checked.
+    public var trainingSpecs: [RecipeTrainingSpec]?
     /// The issue providers this version declares.
     public var issueProviders: [String]?
     public var createdByMemberId: String?
@@ -165,6 +221,7 @@ public struct Recipe: Codable, Sendable, Hashable {
         case subPath = "sub_path"
         case mcpServers = "mcp_servers"
         case issueProviders = "issue_providers"
+        case trainingSpecs = "training_specs"
         case createdByMemberId = "created_by_member_id"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
