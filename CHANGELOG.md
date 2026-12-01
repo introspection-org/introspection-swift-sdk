@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.29.0...v0.30.0) (2026-12-01)
+
+
+### Features
+
+* **endpoints:** model an endpoint's training provider and the training kind ([#146](https://github.com/introspection-org/introspection-swift-sdk/issues/146)) ([b8894c9](https://github.com/introspection-org/introspection-swift-sdk/commit/b8894c95314ce6953d40a206b20f248d0be14067))
+
 ## [0.29.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.28.0...v0.29.0) (2026-11-30)
 
 
