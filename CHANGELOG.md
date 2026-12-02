@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.1](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.0...v0.31.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** keep swift-protobuf below 1.42.0 ([#150](https://github.com/introspection-org/introspection-swift-sdk/issues/150)) ([46980b8](https://github.com/introspection-org/introspection-swift-sdk/commit/46980b860bccdee4c4360c19dc9a427393f4ff89))
+
 ## [0.31.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.30.0...v0.31.0) (2026-12-02)
 
 
