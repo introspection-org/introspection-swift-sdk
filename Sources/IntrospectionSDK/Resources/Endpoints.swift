@@ -16,6 +16,8 @@ public struct EndpointKind: RawRepresentable, Codable, Sendable, Hashable, Expre
     public static let mcp: EndpointKind = "mcp"
     /// A model-training provider's key, for the training sandbox; no runtime session binds it.
     public static let training: EndpointKind = "training"
+    /// A training run's checkpoint, deployed on an inference backend; see ``EndpointInference``.
+    public static let inference: EndpointKind = "inference"
 }
 
 /// A model-training provider, as a training spec or a training endpoint's host names it. Unknown server values are preserved.
@@ -26,6 +28,7 @@ public struct TrainingProvider: RawRepresentable, Codable, Sendable, Hashable, E
 
     public static let fireworks: TrainingProvider = "fireworks"
     public static let tinker: TrainingProvider = "tinker"
+    public static let baseten: TrainingProvider = "baseten"
 }
 
 /// An endpoint's non-secret metadata, carried into the session bootstrap.
@@ -131,6 +134,8 @@ public struct Endpoint: Codable, Sendable, Hashable {
     public var mcpCheck: EndpointMcpCheck?
     /// The training provider a `training` or `llm` endpoint's host names, so one key trains and serves; nil otherwise.
     public var trainingProvider: TrainingProvider?
+    /// A `kind: inference` endpoint's deployment; nil for other kinds.
+    public var inference: EndpointInference?
 
     public init(
         id: String, orgId: String? = nil, projectId: String? = nil, name: String? = nil, host: String? = nil, baseUrl: String? = nil,
@@ -182,6 +187,7 @@ public struct Endpoint: Codable, Sendable, Hashable {
         case updatedAt = "updated_at"
         case mcpCheck = "mcp_check"
         case trainingProvider = "training_provider"
+        case inference
     }
 }
 
@@ -203,6 +209,8 @@ public struct EndpointCreate: Encodable, Sendable, Hashable {
     public var environment: RuntimeEnvironment?
     public var verifyPath: String?
     public var authorizedApplicationId: String?
+    /// What a `kind: inference` endpoint deploys; the create then answers 202 with the endpoint `deploying`.
+    public var inference: EndpointInferenceSpec?
 
     // jscpd:ignore-start: memberwise init and CodingKeys of a public type; EndpointUpdate has the same fields, all optional
     public init(
@@ -226,7 +234,7 @@ public struct EndpointCreate: Encodable, Sendable, Hashable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, host, headers, kind, metadata, environment
+        case name, host, headers, kind, metadata, environment, inference
         case baseUrl = "base_url"
         case assertionClaims = "assertion_claims"
         case runtimeId = "runtime_id"
@@ -253,6 +261,8 @@ public struct EndpointUpdate: Encodable, Sendable, Hashable {
     public var verifyPath: String?
     /// Linking cannot be cleared: omit it to leave it unchanged.
     public var authorizedApplicationId: String?
+    /// A `kind: inference` endpoint's replica range or `enabled`; only this and `name` may change on one.
+    public var inference: EndpointInferenceReplicas?
 
     public init(
         name: String? = nil, host: String? = nil, baseUrl: String? = nil, headers: [String: String]? = nil, kind: EndpointKind? = nil,
@@ -275,7 +285,7 @@ public struct EndpointUpdate: Encodable, Sendable, Hashable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, host, headers, kind, metadata, environment
+        case name, host, headers, kind, metadata, environment, inference
         case baseUrl = "base_url"
         case assertionClaims = "assertion_claims"
         case runtimeId = "runtime_id"
@@ -340,7 +350,7 @@ public struct EndpointsAPI: Sendable {
         try await collection.get(id, project: project)
     }
 
-    /// Create an endpoint.
+    /// Create an endpoint. An inference endpoint answers 202, `deploying`.
     public func create(_ body: EndpointCreate, project: String? = nil) async throws -> Endpoint {
         try await collection.create(body, project: project)
     }
@@ -350,7 +360,16 @@ public struct EndpointsAPI: Sendable {
         try await collection.update(id, body, project: project)
     }
 
-    /// Soft-delete an endpoint; a new one may then take its host and scope.
+    /// The deployment shapes a Fireworks key (the endpoint `id`) can deploy the tuned `model` on, LoRA shapes first.
+    /// Another backend's key answers 422 `inference_shapes_unsupported`.
+    public func inferenceShapes(_ id: String, model: String, project: String? = nil) async throws -> [InferenceShape] {
+        var query = cpProjectQuery(project)
+        query.add("model", model)
+        return try await collection.http.json("GET", "\(collection.itemPath(id))/inference-shapes", query: query)
+    }
+
+    /// Soft-delete an endpoint; a new one may then take its host and scope. An inference endpoint answers 202 and goes
+    /// once its backend has undeployed the model.
     public func delete(_ id: String, project: String? = nil) async throws {
         try await collection.delete(id, project: project)
     }

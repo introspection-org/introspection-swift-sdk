@@ -205,6 +205,7 @@ Each needs an org credential (a member session or access token) carrying the res
 - ``ApplicationsAPI``
 - ``EndpointsAPI``
 - ``EndpointCreate``
+- ``EndpointInferenceSpec``
 - ``RemotesAPI``
 - ``ApplicationIdpsAPI``
 - ``ApplicationSecretsAPI``
