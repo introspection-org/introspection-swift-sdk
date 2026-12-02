@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.30.0...v0.31.0) (2026-12-02)
+
+
+### Features
+
+* **endpoints:** model inference endpoints ([#148](https://github.com/introspection-org/introspection-swift-sdk/issues/148)) ([8613c27](https://github.com/introspection-org/introspection-swift-sdk/commit/8613c27b8d65c5d4f2bd90f6db834570c2b6d6be))
+
 ## [0.30.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.29.0...v0.30.0) (2026-12-01)
 
 
