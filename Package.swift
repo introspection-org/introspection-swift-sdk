@@ -47,7 +47,9 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-configuration.git", from: "1.2.0"),
         .package(url: "https://github.com/open-telemetry/opentelemetry-swift-core.git", from: "2.6.0"),
         .package(url: "https://github.com/open-telemetry/opentelemetry-swift.git", from: "2.6.0"),
-        .package(url: "https://github.com/apple/swift-protobuf.git", from: "1.38.1"),
+        // 1.42.0 uses `Unicode.Scalar.utf8` (macOS 10.15+) but declares no platforms, so it fails to
+        // build for Apple platforms under SwiftPM. Lift the cap once a fixed release ships.
+        .package(url: "https://github.com/apple/swift-protobuf.git", "1.38.1"..<"1.42.0"),
         // Test-only: the walk's inline snapshots. A dependency used only by a test target is never
         // resolved for an app that depends on the SDK.
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing.git", from: "1.19.0"),
