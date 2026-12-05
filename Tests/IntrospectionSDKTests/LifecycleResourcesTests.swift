@@ -42,7 +42,7 @@ private let runtimeJSON = #"""
 
 private let repositoryJSON = #"""
     {"id": "repo-1", "project_id": "p-1", "name": "hello-mcp", "slug": "hello-mcp", "provider": "introspection",
-     "default_branch": "main", "provisioning_status": "pending", "seed_template": "pi-agent", "is_recipe_source": false,
+     "default_branch": "main", "provisioning_status": "pending", "seed_template": "template-starter", "is_recipe_source": false,
      "url": "https://git.test/hello-mcp.git", "created_at": "\#(now)"}
     """#
 
@@ -304,8 +304,8 @@ private let approvalJSON = #"""
         #expect(transport.last?.query == ["project": ["p-1"]])
         #expect(transport.last?.json == ["provider": "introspection", "slug": "hello-mcp", "default_branch": "main"])
 
-        _ = try await repositories.create(HostedRepositoryCreate(slug: "seeded", seedTemplate: "pi-agent"))
-        #expect(transport.last?.json == ["provider": "introspection", "slug": "seeded", "seed_template": "pi-agent"])
+        _ = try await repositories.create(HostedRepositoryCreate(slug: "seeded", seedTemplate: "template-starter"))
+        #expect(transport.last?.json == ["provider": "introspection", "slug": "seeded", "seed_template": "template-starter"])
 
         try await repositories.delete("repo-1", project: "p-1")
         #expect(transport.last?.request.method == "DELETE")
