@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.2](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.1...v0.31.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **walk:** expect the template-starter seed ([#152](https://github.com/introspection-org/introspection-swift-sdk/issues/152)) ([7017084](https://github.com/introspection-org/introspection-swift-sdk/commit/70170848d8d58ae09bd35413cfa87682197327bc))
+
 ## [0.31.1](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.0...v0.31.1) (2026-12-02)
 
 
