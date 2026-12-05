@@ -242,7 +242,7 @@ private func member(_ id: String, _ email: String?, deactivated: Bool = false) -
 
     @Test func repositoriesListAndGetUseControlPlane() async throws {
         let repo =
-            #"{"id": "repo-1", "project_id": "p", "integration_id": null, "url": "https://git.test/acme/agent.git", "name": "agent", "slug": "agent", "provider": "hosted", "default_branch": "main", "provisioning_status": "ready", "seed_template": "pi-agent", "created_at": "2026-09-01T00:00:00Z", "pushed_at": null, "head_commit_sha": "abc", "is_recipe_source": true}"#
+            #"{"id": "repo-1", "project_id": "p", "integration_id": null, "url": "https://git.test/acme/agent.git", "name": "agent", "slug": "agent", "provider": "hosted", "default_branch": "main", "provisioning_status": "ready", "seed_template": "template-starter", "created_at": "2026-09-01T00:00:00Z", "pushed_at": null, "head_commit_sha": "abc", "is_recipe_source": true}"#
         let transport = MockTransport { request, _ in
             request.url.path == "/v1/repositories" ? .response(.json("[\(repo)]")) : .response(.json(repo))
         }
