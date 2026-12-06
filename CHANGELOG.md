@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.3](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.2...v0.31.3) (2026-12-06)
+
+
+### Miscellaneous Chores
+
+* release 0.31.3 with the walk that adds its own signing key ([#155](https://github.com/introspection-org/introspection-swift-sdk/issues/155)) ([5ffa936](https://github.com/introspection-org/introspection-swift-sdk/commit/5ffa9361ce82c731a1c01eef9503926558d3256a))
+
 ## [0.31.2](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.1...v0.31.2) (2026-12-05)
 
 
