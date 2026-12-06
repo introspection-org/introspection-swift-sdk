@@ -185,14 +185,16 @@ extension Walk {
         try await identityProviders()
     }
 
-    /// The application is created holding one signing key; a second is added and revoked.
+    /// A signing key is added on demand, listed, and revoked.
     private func signingKeys() async throws {
-        let keys = try await owner.applications.keys.list(application.id)
-        try check(keys.count == 1, "an application starts with one signing key")
+        // An application need not start with a key; linking an endpoint installs one when needed.
+        let before = Set(try await owner.applications.keys.list(application.id).map(\.id))
         let key = try await owner.applications.keys.create(application.id)
-        let both = try await owner.applications.keys.list(application.id)
-        try check(Set(both.map(\.id)) == Set(keys.map(\.id) + [key.id]), "the second key is listed")
+        let after = Set(try await owner.applications.keys.list(application.id).map(\.id))
+        try check(after == before.union([key.id]), "the added key is listed")
         try await owner.applications.keys.delete(application.id, key.id)
+        let revoked = Set(try await owner.applications.keys.list(application.id).map(\.id))
+        try check(revoked == before, "the revoked key is no longer listed")
     }
 
     /// A service account signs nobody in, so it refuses an identity provider; a federated application takes one,
