@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.4](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.3...v0.31.4) (2026-12-07)
+
+
+### Miscellaneous Chores
+
+* release 0.31.4 with the walk that exits while its sessions are alive ([#158](https://github.com/introspection-org/introspection-swift-sdk/issues/158)) ([336e4a6](https://github.com/introspection-org/introspection-swift-sdk/commit/336e4a65aa69c1568ca5e661271ba90c9a16f18c))
+
 ## [0.31.3](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.2...v0.31.3) (2026-12-06)
 
 
