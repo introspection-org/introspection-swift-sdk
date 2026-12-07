@@ -16,9 +16,9 @@ import IntrospectionSDK
 ///
 /// `WalkTests` runs it under Swift Testing; the `introspection-walk` executable (the `Walk` trait) runs it alone.
 public enum WalkCommand {
-    /// Runs the walk once in `WALK_MODE`, printing each step: 0 when every step passed and replay answered
-    /// every request, 1 otherwise.
-    public static func run() async -> Int32 {
+    /// Runs the walk once in `WALK_MODE`, printing each step, and exits: 0 when every step passed and replay
+    /// answered every request, 1 otherwise.
+    public static func run() async -> Never {
         do {
             let walk = try Walk(mode: WalkMode.current)
             let report = try await walk.run()
@@ -26,10 +26,13 @@ public enum WalkCommand {
             for miss in walk.transport.misses { print("NO RECORDED ANSWER \(miss)") }
             let passed = walk.failures.isEmpty && walk.transport.misses.isEmpty && !report.steps.contains { $0.status == "failed" }
             print(passed ? "walk passed" : "walk failed")
-            return passed ? 0 : 1
+            // Stop-gap: exits while `walk` still holds its URLSessions, since releasing one on Linux can trap in
+            // swift-corelibs-foundation ("_MultiHandle deallocated with non-zero retain count",
+            // swiftlang/swift-corelibs-foundation#5203 and #5469). Return the code to `main` once that is fixed.
+            exit(passed ? 0 : 1)
         } catch {
             print("walk failed: \(error)")
-            return 1
+            exit(1)
         }
     }
 }
