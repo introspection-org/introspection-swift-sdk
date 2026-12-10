@@ -148,6 +148,7 @@ extension Walk {
                 "telemetry:write"
               ],
               "application_type" : "service_account",
+              "assertion_profile" : "typed",
               "client_id" : "[redacted]",
               "created_at" : "[timestamp]",
               "created_by_member_id" : "[uuid]",
