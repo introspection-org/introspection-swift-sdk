@@ -65,6 +65,38 @@ public struct ApplicationSecretStatus: RawRepresentable, Codable, Sendable, Hash
     public static let expired: ApplicationSecretStatus = "expired"
 }
 
+/// How an Application's token endpoint reads an inbound `jwt-bearer` assertion's JOSE `typ`.
+public struct AssertionProfile: RawRepresentable, Codable, Sendable, Hashable, ExpressibleByStringLiteral {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+
+    /// Routes on `typ` and refuses an assertion it does not name, an untyped ID-JAG included.
+    public static let typed: AssertionProfile = "typed"
+}
+
+/// What a brokered identity provider may be presented for; nil is an end-user federation.
+public struct ApplicationIdpGrantProfile: RawRepresentable, Codable, Sendable, Hashable, ExpressibleByStringLiteral {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+
+    /// A workload platform's issuer, registered for the Workload Authorization Grant and never read as end-user federation.
+    public static let wag: ApplicationIdpGrantProfile = "wag"
+}
+
+/// A signing algorithm of an Application key.
+public struct ApplicationKeyAlgorithm: RawRepresentable, Codable, Sendable, Hashable, ExpressibleByStringLiteral {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+
+    public static let es256: ApplicationKeyAlgorithm = "ES256"
+    public static let es384: ApplicationKeyAlgorithm = "ES384"
+    public static let es512: ApplicationKeyAlgorithm = "ES512"
+    public static let mlDsa65: ApplicationKeyAlgorithm = "ML-DSA-65"
+}
+
 // MARK: Applications
 
 /// An OAuth client registered in a project. Its secrets are under ``ApplicationsAPI/secrets``.
@@ -86,6 +118,8 @@ public struct Application: Codable, Sendable, Hashable {
     public var createdByMemberId: String?
     public var createdAt: Date?
     public var updatedAt: Date?
+    /// `typed` once the Application reads assertions by `typ`; nil is the legacy untyped behaviour.
+    public var assertionProfile: AssertionProfile?
 
     /// A value with only its id set; decoding fills the rest.
     public init(id: String) { self.id = id }
@@ -106,6 +140,7 @@ public struct Application: Codable, Sendable, Hashable {
         case createdByMemberId = "created_by_member_id"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case assertionProfile = "assertion_profile"
     }
 }
 
@@ -165,6 +200,8 @@ public struct ApplicationUpdate: Encodable, Sendable, Hashable {
     public var allowedOrigins: [String]?
     public var allowedScopes: [String]?
     public var agentMemberId: String?
+    /// Opts the Application into typed assertions. One-way: the server never returns it to untyped.
+    public var assertionProfile: AssertionProfile?
 
     public init(
         name: String? = nil, redirectUris: [String]? = nil, allowedOrigins: [String]? = nil, allowedScopes: [String]? = nil,
@@ -183,6 +220,7 @@ public struct ApplicationUpdate: Encodable, Sendable, Hashable {
         case allowedOrigins = "allowed_origins"
         case allowedScopes = "allowed_scopes"
         case agentMemberId = "agent_member_id"
+        case assertionProfile = "assertion_profile"
     }
 }
 
@@ -208,6 +246,14 @@ public struct ApplicationIdp: Codable, Sendable, Hashable {
     public var disabledAt: Date?
     public var createdAt: Date?
     public var updatedAt: Date?
+    /// `wag` for a workload platform's issuer; nil for an end-user federation.
+    public var grantProfile: ApplicationIdpGrantProfile?
+    /// The claim a Workload Authorization Grant must carry, with ``tenantValue``, on an issuer shared across tenants.
+    public var tenantClaim: String?
+    /// The value ``tenantClaim`` must hold.
+    public var tenantValue: String?
+    /// Further claims a Workload Authorization Grant must carry with exactly these values.
+    public var requiredClaims: [String: String]?
 
     /// A value with only its id set; decoding fills the rest.
     public init(id: String) { self.id = id }
@@ -227,6 +273,10 @@ public struct ApplicationIdp: Codable, Sendable, Hashable {
         case disabledAt = "disabled_at"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case grantProfile = "grant_profile"
+        case tenantClaim = "tenant_claim"
+        case tenantValue = "tenant_value"
+        case requiredClaims = "required_claims"
     }
 }
 
@@ -239,6 +289,14 @@ public struct ApplicationIdpCreate: Encodable, Sendable, Hashable {
     public var clientSecret: Secret?
     public var scopes: [String]?
     public var audienceClientId: String?
+    /// `wag` registers a workload platform's issuer for the Workload Authorization Grant.
+    public var grantProfile: ApplicationIdpGrantProfile?
+    /// `wag` only, set together with ``tenantValue``.
+    public var tenantClaim: String?
+    /// `wag` only: the value ``tenantClaim`` must hold.
+    public var tenantValue: String?
+    /// `wag` only: claims the grant must carry with exactly these values.
+    public var requiredClaims: [String: String]?
 
     public init(
         idpProvider: ApplicationIdpProvider? = nil, issuer: String? = nil, clientId: String? = nil, clientSecret: Secret? = nil,
@@ -258,6 +316,10 @@ public struct ApplicationIdpCreate: Encodable, Sendable, Hashable {
         case clientId = "client_id"
         case clientSecret = "client_secret"
         case audienceClientId = "audience_client_id"
+        case grantProfile = "grant_profile"
+        case tenantClaim = "tenant_claim"
+        case tenantValue = "tenant_value"
+        case requiredClaims = "required_claims"
     }
 }
 

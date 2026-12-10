@@ -12,6 +12,8 @@ public struct ConnectorAuthMode: RawRepresentable, Codable, Sendable, Hashable, 
     public static let oauthStored: ConnectorAuthMode = "oauth_stored"
     public static let clientCredentials: ConnectorAuthMode = "client_credentials"
     public static let identityAssertion: ConnectorAuthMode = "identity_assertion"
+    /// The runtime presents a Workload Authorization Grant at the provider's authorization server.
+    public static let workloadGrant: ConnectorAuthMode = "workload_grant"
     public static let federatedExchange: ConnectorAuthMode = "federated_exchange"
     public static let personAuthorized: ConnectorAuthMode = "person_authorized"
     public static let aauth: ConnectorAuthMode = "aauth"
@@ -124,6 +126,8 @@ public struct Connector: Codable, Sendable, Hashable {
     public var requiresRuntime: Bool?
     public var createdAt: Date?
     public var updatedAt: Date?
+    /// The algorithm the connector's assertions are signed with; nil signs with the Application's newest key.
+    public var assertionAlgorithm: ApplicationKeyAlgorithm?
 
     public init(
         id: String, orgId: String? = nil, projectId: String? = nil, slug: String? = nil, name: String? = nil,
@@ -180,6 +184,7 @@ public struct Connector: Codable, Sendable, Hashable {
         case requiresRuntime = "requires_runtime"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case assertionAlgorithm = "assertion_algorithm"
     }
 }
 
@@ -212,6 +217,8 @@ public struct ConnectorCreate: Encodable, Sendable, Hashable {
     public var webhookUrl: String?
     /// Cedar entities the recipe's policies read.
     public var policyEntities: [PolicyEntity]?
+    /// Pins the assertion signing algorithm, for a provider that verifies only some.
+    public var assertionAlgorithm: ApplicationKeyAlgorithm?
 
     public init(
         name: String, provider: String, authMode: ConnectorAuthMode, slug: String? = nil,
@@ -265,6 +272,7 @@ public struct ConnectorCreate: Encodable, Sendable, Hashable {
         case assertionAudience = "assertion_audience"
         case webhookUrl = "webhook_url"
         case policyEntities = "policy_entities"
+        case assertionAlgorithm = "assertion_algorithm"
     }
 }
 
