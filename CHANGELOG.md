@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.4...v0.32.0) (2026-12-11)
+
+
+### Features
+
+* model the Workload Authorization Grant fields ([#160](https://github.com/introspection-org/introspection-swift-sdk/issues/160)) ([7549b55](https://github.com/introspection-org/introspection-swift-sdk/commit/7549b55193a002386ac03b49dbaf7316b30c7d9a))
+
 ## [0.31.4](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.3...v0.31.4) (2026-12-07)
 
 
