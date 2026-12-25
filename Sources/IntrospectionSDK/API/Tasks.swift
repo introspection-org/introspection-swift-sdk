@@ -162,8 +162,7 @@ public struct IntrospectionTask: Codable, Sendable, Hashable {
         metadata: JSONObject? = nil,
         conversationMetadata: [String: String]? = nil,
         tags: [String] = [],
-        agent: AgentInfo? = nil,
-        parentTaskId: String? = nil
+        agent: AgentInfo? = nil
     ) {
         self.id = id
         self.orgId = orgId
@@ -185,7 +184,6 @@ public struct IntrospectionTask: Codable, Sendable, Hashable {
         self.conversationMetadata = conversationMetadata
         self.tags = tags
         self.agent = agent
-        self.parentTaskId = parentTaskId
     }
 
     /// The conversation this task renders under: `metadata.conversation_id`, else the task id.
@@ -628,10 +626,9 @@ public struct TaskCreateResponse: Codable, Sendable, Hashable {
     /// The page to sign in on, for a website sign-in alone.
     public var browser: Browser?
 
-    public init(task: IntrospectionTask, run: TaskRun, browser: Browser? = nil) {
+    public init(task: IntrospectionTask, run: TaskRun) {
         self.task = task
         self.run = run
-        self.browser = browser
     }
 }
 

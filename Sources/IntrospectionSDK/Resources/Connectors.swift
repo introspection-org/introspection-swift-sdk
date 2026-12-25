@@ -356,8 +356,7 @@ public struct ConnectorApp: Codable, Sendable, Hashable {
 
     public init(
         slug: String, name: String? = nil, iconUrl: String? = nil, description: String? = nil, authType: String? = nil,
-        mcpUrl: String? = nil, docsUrl: String? = nil, signedInUrl: String? = nil, signOutUrl: String? = nil,
-        sessionsUrl: String? = nil, signInHosts: [String]? = nil, domains: [String]? = nil
+        mcpUrl: String? = nil, docsUrl: String? = nil
     ) {
         self.slug = slug
         self.name = name
@@ -366,11 +365,6 @@ public struct ConnectorApp: Codable, Sendable, Hashable {
         self.authType = authType
         self.mcpUrl = mcpUrl
         self.docsUrl = docsUrl
-        self.signedInUrl = signedInUrl
-        self.signOutUrl = signOutUrl
-        self.sessionsUrl = sessionsUrl
-        self.signInHosts = signInHosts
-        self.domains = domains
     }
 
     private enum CodingKeys: String, CodingKey {
