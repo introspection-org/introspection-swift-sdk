@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.32.0...v0.33.0) (2026-12-25)
+
+
+### Features
+
+* model the website login fields ([#162](https://github.com/introspection-org/introspection-swift-sdk/issues/162)) ([a7f9d7a](https://github.com/introspection-org/introspection-swift-sdk/commit/a7f9d7abcd48ed9c11f69d3fb6dd8f86fde847fd))
+
 ## [0.32.0](https://github.com/introspection-org/introspection-swift-sdk/compare/v0.31.4...v0.32.0) (2026-12-11)
 
 
