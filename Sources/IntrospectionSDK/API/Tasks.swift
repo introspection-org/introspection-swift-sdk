@@ -139,6 +139,8 @@ public struct IntrospectionTask: Codable, Sendable, Hashable {
     /// `key:value` grouping tags.
     public var tags: [String]
     public var agent: AgentInfo?
+    /// The agent's task that started this one, for a `browser` task.
+    public var parentTaskId: String?
 
     public init(
         id: String,
@@ -160,7 +162,8 @@ public struct IntrospectionTask: Codable, Sendable, Hashable {
         metadata: JSONObject? = nil,
         conversationMetadata: [String: String]? = nil,
         tags: [String] = [],
-        agent: AgentInfo? = nil
+        agent: AgentInfo? = nil,
+        parentTaskId: String? = nil
     ) {
         self.id = id
         self.orgId = orgId
@@ -182,6 +185,7 @@ public struct IntrospectionTask: Codable, Sendable, Hashable {
         self.conversationMetadata = conversationMetadata
         self.tags = tags
         self.agent = agent
+        self.parentTaskId = parentTaskId
     }
 
     /// The conversation this task renders under: `metadata.conversation_id`, else the task id.
@@ -205,6 +209,7 @@ public struct IntrospectionTask: Codable, Sendable, Hashable {
         case completedAt = "completed_at"
         case lastUserMessageAt = "last_user_message_at"
         case conversationMetadata = "conversation_metadata"
+        case parentTaskId = "parent_task_id"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -230,6 +235,7 @@ public struct IntrospectionTask: Codable, Sendable, Hashable {
         conversationMetadata = try c.decodeIfPresent([String: String].self, forKey: .conversationMetadata)
         tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
         agent = try c.decodeIfPresent(AgentInfo.self, forKey: .agent)
+        parentTaskId = try c.decodeIfPresent(String.self, forKey: .parentTaskId)
     }
 }
 
@@ -619,10 +625,35 @@ public struct TaskRun: Codable, Sendable, Hashable {
 public struct TaskCreateResponse: Codable, Sendable, Hashable {
     public var task: IntrospectionTask
     public var run: TaskRun
+    /// The page to sign in on, for a website sign-in alone.
+    public var browser: Browser?
 
-    public init(task: IntrospectionTask, run: TaskRun) {
+    public init(task: IntrospectionTask, run: TaskRun, browser: Browser? = nil) {
         self.task = task
         self.run = run
+        self.browser = browser
+    }
+}
+
+/// A browser opened for one person to sign in to a website with.
+public struct Browser: Codable, Sendable, Hashable {
+    public var id: String
+    /// A page to show that person in a frame. Whoever holds the URL can use the browser: give it to them alone, and
+    /// keep it out of logs.
+    public var liveViewUrl: String
+    /// When the page stops opening.
+    public var expiresAt: Date
+
+    public init(id: String, liveViewUrl: String, expiresAt: Date) {
+        self.id = id
+        self.liveViewUrl = liveViewUrl
+        self.expiresAt = expiresAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case liveViewUrl = "live_view_url"
+        case expiresAt = "expires_at"
     }
 }
 

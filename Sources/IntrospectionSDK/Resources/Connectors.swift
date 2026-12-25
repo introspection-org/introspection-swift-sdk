@@ -343,10 +343,21 @@ public struct ConnectorApp: Codable, Sendable, Hashable {
     /// The listing's MCP server URL, where it has one.
     public var mcpUrl: String?
     public var docsUrl: String?
+    /// Where a known website lands someone once they have signed in.
+    public var signedInUrl: String?
+    /// Opening it ends a session on a known website.
+    public var signOutUrl: String?
+    /// Where someone sees and ends their sessions on a known website.
+    public var sessionsUrl: String?
+    /// Other hosts a known website's sign-in opens; a connector's `metadata.sign_in_hosts` replaces them.
+    public var signInHosts: [String]?
+    /// The sites one sign-in to a known website covers, subdomains included.
+    public var domains: [String]?
 
     public init(
         slug: String, name: String? = nil, iconUrl: String? = nil, description: String? = nil, authType: String? = nil,
-        mcpUrl: String? = nil, docsUrl: String? = nil
+        mcpUrl: String? = nil, docsUrl: String? = nil, signedInUrl: String? = nil, signOutUrl: String? = nil,
+        sessionsUrl: String? = nil, signInHosts: [String]? = nil, domains: [String]? = nil
     ) {
         self.slug = slug
         self.name = name
@@ -355,10 +366,19 @@ public struct ConnectorApp: Codable, Sendable, Hashable {
         self.authType = authType
         self.mcpUrl = mcpUrl
         self.docsUrl = docsUrl
+        self.signedInUrl = signedInUrl
+        self.signOutUrl = signOutUrl
+        self.sessionsUrl = sessionsUrl
+        self.signInHosts = signInHosts
+        self.domains = domains
     }
 
     private enum CodingKeys: String, CodingKey {
-        case slug, name, description
+        case slug, name, description, domains
+        case signedInUrl = "signed_in_url"
+        case signOutUrl = "sign_out_url"
+        case sessionsUrl = "sessions_url"
+        case signInHosts = "sign_in_hosts"
         case iconUrl = "icon_url"
         case authType = "auth_type"
         case mcpUrl = "mcp_url"
