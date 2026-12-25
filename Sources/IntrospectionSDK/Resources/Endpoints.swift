@@ -136,8 +136,6 @@ public struct Endpoint: Codable, Sendable, Hashable {
     public var trainingProvider: TrainingProvider?
     /// A `kind: inference` endpoint's deployment; nil for other kinds.
     public var inference: EndpointInference?
-    /// The browser a `kind: browser` endpoint chooses; nil for other kinds.
-    public var browser: EndpointBrowser?
 
     public init(
         id: String, orgId: String? = nil, projectId: String? = nil, name: String? = nil, host: String? = nil, baseUrl: String? = nil,
@@ -189,16 +187,8 @@ public struct Endpoint: Codable, Sendable, Hashable {
         case updatedAt = "updated_at"
         case mcpCheck = "mcp_check"
         case trainingProvider = "training_provider"
-        case inference, browser
+        case inference
     }
-}
-
-/// The browser a `kind: browser` endpoint chooses.
-public struct EndpointBrowser: Codable, Sendable, Hashable {
-    /// `introspection`, `browserbase` or `kernel`.
-    public var provider: String
-
-    public init(provider: String) { self.provider = provider }
 }
 
 /// The body of `POST /v1/endpoints`. Header values may reference credentials as `${NAME}`. With a `verifyPath` the
